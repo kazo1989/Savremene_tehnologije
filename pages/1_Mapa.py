@@ -24,9 +24,13 @@ izabrane = st.multiselect("Šta tražiš?", list(BOJE_KATEGORIJA), default=list(
 prikaz = sve[sve["kategorija"].isin(izabrane)]
 
 st.session_state.setdefault("moja_lokacija", (42.4412, 19.2628))
+klik = (st.session_state.get("mapa") or {}).get("last_clicked")
+if klik and (klik["lat"], klik["lng"]) != st.session_state.get("obradjen_klik"):
+    st.session_state["obradjen_klik"] = (klik["lat"], klik["lng"])
+    st.session_state["moja_lokacija"] = (klik["lat"], klik["lng"])
 moja_lat, moja_lon = st.session_state["moja_lokacija"]
 
-mapa = folium.Map(location=[42.4412, 19.2600], zoom_start=14, tiles="OpenStreetMap")
+mapa = folium.Map(location=[moja_lat, moja_lon], zoom_start=15, tiles="OpenStreetMap")
 for _, r in prikaz.iterrows():
     folium.CircleMarker(
         location=[r["lat"], r["lon"]], radius=7, color="white", weight=1.5,
@@ -38,12 +42,7 @@ folium.CircleMarker([moja_lat, moja_lon], radius=11, color="#13211F", weight=3, 
 
 lijevo, desno = st.columns([1.6, 1])
 with lijevo:
-    rezultat = st_folium(mapa, height=520, width="100%", returned_objects=["last_clicked"], key="mapa")
-    if rezultat and rezultat.get("last_clicked"):
-        klik = (rezultat["last_clicked"]["lat"], rezultat["last_clicked"]["lng"])
-        if klik != st.session_state["moja_lokacija"]:
-            st.session_state["moja_lokacija"] = klik
-            st.rerun()
+    st_folium(mapa, height=520, width="100%", returned_objects=["last_clicked"], key="mapa")
 with desno:
     st.subheader("Najbliže tebi")
     najblize = obrada.najblize(prikaz, moja_lat, moja_lon, n=5)

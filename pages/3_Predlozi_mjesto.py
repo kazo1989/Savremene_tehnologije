@@ -12,16 +12,16 @@ st.write("Znaš česmu, hladovinu ili kupalište koje nije na mapi? Označi ga i
 baza.napravi_tabele()
 
 st.session_state.setdefault("tacka_predloga", None)
-mapa = folium.Map(location=[42.4412, 19.2600], zoom_start=14)
+klik = (st.session_state.get("mapa_predlog") or {}).get("last_clicked")
+if klik and (klik["lat"], klik["lng"]) != st.session_state.get("obradjen_klik_predlog"):
+    st.session_state["obradjen_klik_predlog"] = (klik["lat"], klik["lng"])
+    st.session_state["tacka_predloga"] = (klik["lat"], klik["lng"])
+centar = st.session_state["tacka_predloga"] or (42.4412, 19.2600)
+mapa = folium.Map(location=list(centar), zoom_start=15 if st.session_state["tacka_predloga"] else 14)
 if st.session_state["tacka_predloga"]:
     folium.CircleMarker(st.session_state["tacka_predloga"], radius=10, color="#13211F", weight=3, fill=True,
                         fill_color="#0A7381", fill_opacity=1, tooltip="Tvoj predlog").add_to(mapa)
-rezultat = st_folium(mapa, height=360, width="100%", returned_objects=["last_clicked"], key="mapa_predlog")
-if rezultat and rezultat.get("last_clicked"):
-    klik = (rezultat["last_clicked"]["lat"], rezultat["last_clicked"]["lng"])
-    if klik != st.session_state["tacka_predloga"]:
-        st.session_state["tacka_predloga"] = klik
-        st.rerun()
+st_folium(mapa, height=360, width="100%", returned_objects=["last_clicked"], key="mapa_predlog")
 
 with st.form("predlog", clear_on_submit=True):
     naziv = st.text_input("Naziv mjesta", max_chars=60, placeholder="npr. Česma kod Starog mosta")
