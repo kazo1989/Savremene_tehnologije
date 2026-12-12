@@ -13,6 +13,10 @@ STIL = """
 """
 
 
+def sacuvaj_osjetljiv():
+    st.session_state["osjetljiv"] = st.session_state["osjetljiv_polje"]
+
+
 def postavi_stranicu(naslov):
     st.set_page_config(page_title=f"{naslov} · Hladna mapa Podgorice", page_icon="🌡️", layout="wide")
     st.markdown(STIL, unsafe_allow_html=True)
@@ -20,9 +24,11 @@ def postavi_stranicu(naslov):
         st.markdown("### Hladna mapa Podgorice")
         st.caption("Upozorenja na vrućinu i mjesta za osvježenje")
         st.session_state.setdefault("osjetljiv", False)
-        st.session_state["osjetljiv"] = st.checkbox(
+        st.session_state["osjetljiv_polje"] = st.session_state["osjetljiv"]
+        st.checkbox(
             "Ja sam u osjetljivoj grupi",
-            value=st.session_state["osjetljiv"],
+            key="osjetljiv_polje",
+            on_change=sacuvaj_osjetljiv,
             help="Stariji od 65, mala djeca, trudnice, hronični bolesnici. Pragovi upozorenja su niži za 2°C.",
         )
         st.divider()
